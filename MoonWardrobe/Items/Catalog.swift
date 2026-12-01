@@ -129,13 +129,13 @@ enum BuiltInItems {
 enum ImportedItems {
     private static var cache: [String: SCNNode] = [:]
 
-    static var directory: URL {
+    nonisolated static var directory: URL {
         let d = URL.documentsDirectory.appending(path: "Wardrobe", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }
 
-    static func url(_ modelPath: String) -> URL { URL.documentsDirectory.appending(path: modelPath) }
+    nonisolated static func url(_ modelPath: String) -> URL { URL.documentsDirectory.appending(path: modelPath) }
 
     /// 读入模型（只需一次），把它居中并缩放到最长边 0.3 m。
     static func preload(_ placement: ImportedPlacement) async throws {
@@ -178,7 +178,8 @@ enum ImportedItems {
             let model = proto.clone()
             n.addChildNode(model)
             let o = SIMD3<Float>(p.offset.count == 3 ? p.offset[0] : 0, p.offset.count == 3 ? p.offset[1] : 0, p.offset.count == 3 ? p.offset[2] : 0)
-            let r = (p.rotation.count == 3 ? SIMD3(p.rotation[0], p.rotation[1], p.rotation[2]) : .zero) * .pi / 180
+            let rDeg: SIMD3<Float> = p.rotation.count == 3 ? SIMD3<Float>(p.rotation[0], p.rotation[1], p.rotation[2]) : SIMD3<Float>(0, 0, 0)
+            let r: SIMD3<Float> = rDeg * (Float.pi / 180)
             n.simdPosition = mirror ? SIMD3(-o.x, o.y, o.z) : o
             n.simdEulerAngles = mirror ? SIMD3(r.x, -r.y, -r.z) : r
             n.simdScale = SIMD3(mirror ? -p.scale : p.scale, p.scale, p.scale)

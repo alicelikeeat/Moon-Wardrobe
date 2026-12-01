@@ -12,7 +12,6 @@ struct PhotoView: View {
     private var entries: [PoseEntry] { Poses.stills + Poses.actionMoves + Poses.customMoves }
 
     var body: some View {
-        @Bindable var stage = stage
         NavigationStack {
             ZStack(alignment: .bottom) {
                 StageView(stage: stage).ignoresSafeArea()

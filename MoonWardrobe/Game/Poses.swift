@@ -13,6 +13,7 @@ struct PoseEntry: Identifiable {
     let animated: Bool
 }
 
+@MainActor
 enum Poses {
     private static func still(_ id: String, _ name: String, _ icon: String, _ pose: [MAJoint: SIMD3<Float>],
                               body: SIMD3<Float>? = nil, rot: SIMD3<Float>? = nil) -> PoseEntry {

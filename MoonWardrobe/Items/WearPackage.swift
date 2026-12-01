@@ -31,6 +31,7 @@ enum WearPackageError: LocalizedError {
     }
 }
 
+@MainActor
 enum WearPackage {
     /// 每个槽位的默认挂点与偏移（导入裸模型时用）。
     static func defaultPlacement(for slot: Slot, metrics m: RigMetrics = .standard) -> (socket: Socket, offset: [Float], mirrored: Bool) {
