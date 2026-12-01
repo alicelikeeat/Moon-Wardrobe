@@ -527,7 +527,7 @@ enum ItemFactory {
                                   at: c + SIMD3(s * r * 0.55, r * 1.0, r * 0.03), scale: SIMD3(1, 1, 0.3), euler: SIMD3(0, 0, -s * 0.35)))
             }
             parts.append(node(SCNTorus(ringRadius: CGFloat(r * 0.98), pipeRadius: CGFloat(r * 0.04)), mat, at: c + SIMD3(0, r * 0.45, 0),
-                              euler: SIMD3(0, 0, .pi / 2), scale: SIMD3(1, 1, 0.95)))
+                              scale: SIMD3(1, 1, 0.95), euler: SIMD3(0, 0, .pi / 2)))
             return [ItemPiece(socket: .head, node: group(parts))]
         },
         "hat.crown": { p, m in
