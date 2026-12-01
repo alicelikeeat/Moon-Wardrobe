@@ -1,0 +1,103 @@
+name: iOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version && xcrun simctl list runtimes
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Pick simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS-26' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        run: |
+          status=0
+          xcodebuild test \
+            -project MoonWardrobe.xcodeproj \
+            -scheme MoonWardrobe \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || status=$?
+          grep -vE "CoreData" build.log | grep -E -A3 "error:|Test Case|Executed|BUILD|TEST|WARDROBE|Restarting|exception|Exception|crash|signal|Fatal|Terminating|failed|\*\*\*" || true
+          exit $status
+
+      - name: Upload test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: |
+            build.log
+            TestResults.xcresult
+            ~/Library/Logs/DiagnosticReports/*.ips
+
+  unsigned-ipa:
+    needs: build-and-test
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build Release for device (unsigned)
+        run: |
+          status=0
+          xcodebuild build \
+            -project MoonWardrobe.xcodeproj \
+            -scheme MoonWardrobe \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > ipa-build.log 2>&1 || status=$?
+          grep -E "error:|BUILD" ipa-build.log || true
+          exit $status
+      - name: Package IPA
+        id: pkg
+        run: |
+          APP=DerivedData/Build/Products/Release-iphoneos/MoonWardrobe.app
+          test -d "$APP"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP/Info.plist")
+          test "$BUILD" = "$GITHUB_RUN_NUMBER"
+          NAME="MoonWardrobe-${VERSION}-unsigned.ipa"
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qry "$NAME" Payload
+          ls -lh "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonWardrobe-unsigned-ipa
+          path: ${{ steps.pkg.outputs.name }}
+          if-no-files-found: error
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: moonwardrobe-v${{ steps.pkg.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Moon Wardrobe ${{ steps.pkg.outputs.version }}（build ${{ steps.pkg.outputs.build }}）
+          prerelease: false
+          make_latest: true
+          overwrite_files: true
+          files: ${{ steps.pkg.outputs.name }}
+          body_path: CHANGELOG.md

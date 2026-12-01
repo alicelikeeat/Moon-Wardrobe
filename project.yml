@@ -1,0 +1,160 @@
+name: MoonWardrobe
+options:
+  bundleIdPrefix: com.moonwardrobe
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+packages:
+  GLTFKit2:
+    url: https://github.com/warrenm/GLTFKit2
+    exactVersion: 0.5.15
+  DracoSwift:
+    url: https://github.com/warrenm/DracoSwift
+    exactVersion: 1.5.7
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    exactVersion: 0.9.19
+targets:
+  MoonWardrobe:
+    type: application
+    platform: iOS
+    sources:
+      - path: MoonWardrobe
+        excludes:
+          - "Shared/Vendor/ufbx/ufbx.c"
+      - path: MoonWardrobe/Shared/Vendor/ufbx/ufbx.c
+        compilerFlags: ["-w", "-O2"]
+    dependencies:
+      - package: GLTFKit2
+      - package: DracoSwift
+      - package: ZIPFoundation
+      - sdk: SceneKit.framework
+      - sdk: ModelIO.framework
+    info:
+      path: MoonWardrobe/Info.plist
+      properties:
+        CFBundleDisplayName: Moon Wardrobe
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: 把你拍的穿搭照片保存到相册。
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.khronos.gltf.binary
+            UTTypeDescription: GLB 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [glb]
+              public.mime-type: [model/gltf-binary]
+          - UTTypeIdentifier: org.khronos.gltf
+            UTTypeDescription: glTF 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [gltf]
+              public.mime-type: [model/gltf+json]
+          - UTTypeIdentifier: public.geometry-definition-format
+            UTTypeDescription: OBJ 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [obj]
+              public.mime-type: [model/obj]
+          - UTTypeIdentifier: public.standard-tesselated-geometry-format
+            UTTypeDescription: STL 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [stl]
+              public.mime-type: [model/stl]
+          - UTTypeIdentifier: public.polygon-file-format
+            UTTypeDescription: PLY 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [ply]
+              public.mime-type: [application/ply]
+          - UTTypeIdentifier: org.alembic.abc
+            UTTypeDescription: Alembic 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [abc]
+              public.mime-type: [application/octet-stream]
+          - UTTypeIdentifier: com.moonaction.move
+            UTTypeDescription: Moon Action Move
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [moonmove]
+          - UTTypeIdentifier: com.moonaction.moves
+            UTTypeDescription: Moon Action Move Pack
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [moonmoves]
+          - UTTypeIdentifier: com.autodesk.fbx
+            UTTypeDescription: FBX 3D 模型
+            UTTypeConformsTo: [public.data, public.3d-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [fbx]
+              public.mime-type: [application/octet-stream]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.moonwardrobe.item
+            UTTypeDescription: Moon Wardrobe 单品包
+            UTTypeConformsTo: [public.zip-archive, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [moonwear]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: 3D Model
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.moonwardrobe.item, com.moonaction.move, com.moonaction.moves, com.autodesk.fbx, public.zip-archive, org.khronos.gltf.binary, org.khronos.gltf, com.pixar.universal-scene-description-mobile, com.pixar.universal-scene-description, com.apple.scenekit.scene, public.geometry-definition-format, public.standard-tesselated-geometry-format, public.polygon-file-format, org.alembic.abc]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moonwardrobe.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_OBJC_BRIDGING_HEADER: MoonWardrobe/App/MoonWardrobe-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/MoonWardrobe/Shared/Vendor/moonfbx", "$(SRCROOT)/MoonWardrobe/Shared/Vendor/ufbx"]
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        CLANG_ENABLE_MODULES: YES
+  MoonWardrobeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MoonWardrobeTests
+        excludes:
+          - "Fixtures/**"
+      - path: MoonWardrobeTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: MoonWardrobe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moonwardrobe.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  MoonWardrobe:
+    build:
+      targets:
+        MoonWardrobe: all
+        MoonWardrobeTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MoonWardrobeTests
