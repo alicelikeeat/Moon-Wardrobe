@@ -137,6 +137,14 @@ enum ModelLoader {
         var hi = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
         container.enumerateHierarchy { n, _ in
             guard n.geometry != nil else { return }
+            // 蒙皮网格按骨骼算真实位置（container 此时没有父节点，骨骼「世界」坐标 = container 坐标）
+            if n.skinner != nil, let pts = Skinning.points(n), !pts.isEmpty {
+                for w in pts {
+                    lo = simd_min(lo, w)
+                    hi = simd_max(hi, w)
+                }
+                return
+            }
             let (a, b) = n.boundingBox
             for i in 0..<8 {
                 let p = SIMD3<Float>(Float(i & 1 == 0 ? a.x : b.x), Float(i & 2 == 0 ? a.y : b.y), Float(i & 4 == 0 ? a.z : b.z))
